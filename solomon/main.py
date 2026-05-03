@@ -14,7 +14,7 @@ from rich.console import Console
 from solomon.clients import create_local_client
 from solomon.prompt import get_system_prompt
 from solomon.renderer import Renderer
-from solomon.tools.system import get_coding_tools
+from solomon.tools.system import SystemTools, get_coding_tools
 from solomon.tools.web import get_web_tools, verify_playwright_installation
 from solomon.tools.navigation import get_navigation_tools
 from solomon.config import Config
@@ -163,9 +163,13 @@ async def main():
 
     # Initialize Single Agent
     client = create_local_client(base_url=final_url, model_name=final_model)
+    
+    # Initialize system tools with the source directory
+    sys_tools = SystemTools(source_dir)
+    
     agent = client.as_agent(
         instructions=get_system_prompt(source_dir),
-        tools=get_coding_tools() + get_web_tools() + get_navigation_tools(),
+        tools=get_coding_tools(sys_tools) + get_web_tools() + get_navigation_tools(),
         context_providers=[history_provider],
         compaction_strategy=get_strategy_from_config(client),
         tokenizer=get_tokenizer()
